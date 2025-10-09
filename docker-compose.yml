@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./src/
+      dockerfile: Dockerfile.backend
+    container_name: pantry-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist database data
+      - pantry-data:/app/data
+    environment:
+      - DB_FILEPATH=/app/data/pantry.db
+    networks:
+      - pantry-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./src/
+      dockerfile: Dockerfile.frontend
+    container_name: pantry-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - pantry-network
+    restart: unless-stopped
+
+volumes:
+  pantry-data:
+    driver: local
+
+networks:
+  pantry-network:
+    driver: bridge

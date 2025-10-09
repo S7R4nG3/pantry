@@ -1,0 +1,25 @@
+# Backend Dockerfile
+FROM python:3.13-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy setup.py and install dependencies
+COPY setup.py .
+COPY pantry/ pantry/
+
+# Install the package and dependencies
+RUN pip install --no-cache-dir -e .
+
+# Expose the port the app runs on
+EXPOSE 8000
+
+# Set environment variables
+ENV DB_FILEPATH=/app/data/pantry.db
+ENV PYTHONUNBUFFERED=1
+
+# Create data directory for persistent storage
+RUN mkdir -p /app/data
+
+# Run the application
+CMD ["uvicorn", "pantry.backend.api:app", "--host", "0.0.0.0", "--port", "8000"]
